@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>案例一｜員工自行使用外部生成式 AI，禁止能解決問題嗎？</title>
+<style>
+  :root {
+    --navy: #1f3864;
+    --blue: #2b5797;
+    --blue-light: #e8eef7;
+    --line: #d5dde8;
+    --text: #2b2f36;
+    --muted: #5f6b7a;
+    --amber: #d97706;
+    --bg: #f5f7fa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Heiti TC", sans-serif;
+    font-size: 17px;
+    line-height: 1.85;
+  }
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 40px 20px 36px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  header .wrap { padding: 0; }
+  .tag {
+    display: inline-block;
+    font-size: 14px;
+    letter-spacing: 2px;
+    border: 1px solid rgba(255,255,255,.5);
+    padding: 2px 12px;
+    border-radius: 3px;
+    margin-bottom: 14px;
+  }
+  header h1 { margin: 0; font-size: 28px; line-height: 1.5; font-weight: 700; }
+  header p { margin: 10px 0 0; color: #c9d4e6; font-size: 15px; }
+  main { padding: 32px 0 60px; }
+  section.card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 26px 30px;
+    margin-bottom: 22px;
+  }
+  h2 {
+    margin: 0 0 14px;
+    font-size: 21px;
+    color: var(--navy);
+    padding-left: 12px;
+    border-left: 4px solid var(--blue);
+    line-height: 1.4;
+  }
+  h3 { font-size: 18px; color: var(--navy); margin: 22px 0 8px; }
+  p { margin: 8px 0; }
+  ul { margin: 6px 0 10px; padding-left: 1.4em; }
+  li { margin: 4px 0; }
+  strong { color: var(--navy); }
+  .goal {
+    background: var(--blue-light);
+    border-radius: 4px;
+    padding: 14px 18px;
+    margin: 0;
+  }
+  details.q {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    margin: 14px 0;
+    background: #fff;
+  }
+  details.q summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 16px 20px;
+    font-weight: 700;
+    color: var(--navy);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  details.q summary::-webkit-details-marker { display: none; }
+  .num {
+    flex: none;
+    background: var(--blue);
+    color: #fff;
+    font-size: 14px;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-top: 1px;
+  }
+  .qtext { flex: 1; }
+  .toggle {
+    flex: none;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--blue);
+    border: 1px solid var(--blue);
+    border-radius: 3px;
+    padding: 0 10px;
+    margin-top: 3px;
+    white-space: nowrap;
+  }
+  details.q[open] .toggle::after { content: "收合"; }
+  details.q:not([open]) .toggle::after { content: "顯示參考答案"; }
+  details.q[open] summary { border-bottom: 1px solid var(--line); }
+  .ans { padding: 8px 24px 18px 62px; }
+  .key {
+    border-left: 4px solid var(--amber);
+    background: #fdf6ec;
+    padding: 12px 16px;
+    border-radius: 0 4px 4px 0;
+    margin: 12px 0 4px;
+  }
+  .controls { display: flex; gap: 10px; margin: 4px 0 4px; flex-wrap: wrap; }
+  .controls button {
+    font: inherit;
+    font-size: 14px;
+    background: #fff;
+    color: var(--blue);
+    border: 1px solid var(--blue);
+    border-radius: 3px;
+    padding: 4px 14px;
+    cursor: pointer;
+  }
+  .controls button:hover { background: var(--blue-light); }
+  .hint { color: var(--muted); font-size: 15px; margin: 0 0 6px; }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 20px 40px; }
+  @media (max-width: 600px) {
+    body { font-size: 16px; }
+    header h1 { font-size: 23px; }
+    section.card { padding: 20px 18px; }
+    .ans { padding: 6px 16px 16px 20px; }
+    details.q summary { flex-wrap: wrap; }
+  }
+  @media print {
+    body { background: #fff; }
+    header { background: #fff; color: var(--navy); border-bottom: 2px solid var(--navy); }
+    header p { color: var(--muted); }
+    .controls, .toggle { display: none; }
+    section.card { border: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="tag">AI 治理實務｜案例研討</span>
+    <h1>案例一　員工自行使用外部生成式 AI，禁止能解決問題嗎？</h1>
+    <p>參考答案</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="card">
+    <h2>情境</h2>
+    <p>甲銀行為國內中型商業銀行，員工約 4,000 人。2025 年起推動生成式 AI 應用，已設置 AI 治理委員會，並訂定《人工智慧應用管理要點》，但各單位的執行程度不一。</p>
+    <p>甲銀行資訊安全部在例行 DLP（資料外洩防護）監控中發現，過去 3 個月內：</p>
+    <ul>
+      <li>企金授信部有 12 名同仁以個人帳號登入公開生成式 AI 服務，上傳授信戶財務報表，請 AI 摘要並初擬徵信報告。</li>
+      <li>財富管理部有理專以手機 App 生成投資建議話術，再傳送給客戶。</li>
+      <li>受訪同仁表示，內部核准的 AI 工具功能受限、申請流程冗長，「不用外部工具做不完」。</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>本案重點</h2>
+    <p class="goal">Shadow AI 係由業務需求驅動，單純禁止無法解決問題；治理必須同時兼顧管控與提供核准的替代方案。</p>
+  </section>
+
+  <section class="card">
+    <h2>研討題目與參考答案</h2>
+    <p class="hint">建議先回顧小組的討論結果，再展開參考答案比對。</p>
+    <div class="controls">
+      <button type="button" onclick="toggleAll(true)">全部展開</button>
+      <button type="button" onclick="toggleAll(false)">全部收合</button>
+    </div>
+
+    <details class="q">
+      <summary><span class="num">1</span><span class="qtext">請列出此事件涉及的主要風險，並依嚴重程度排序。</span><span class="toggle"></span></summary>
+      <div class="ans">
+        <ul>
+          <li><strong>客戶資料外洩</strong>：授信戶財報屬客戶資料，上傳至外部服務涉及個人資料保護法、銀行法第 48 條保密義務，以及資料是否被供應商用於模型訓練。</li>
+          <li><strong>未經驗證的輸出進入授信決策</strong>：徵信報告由 AI 初擬但未經查核，可能含事實錯誤，影響授信品質。</li>
+          <li><strong>不當招攬與合規風險</strong>：理專的投資建議話術未經法遵審閱，可能違反金融消費者保護法之說明義務與適合度規範。</li>
+          <li><strong>紀錄無法追溯</strong>：使用個人帳號，事後無法稽核使用了哪些資料、產生了哪些內容。</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="q">
+      <summary><span class="num">2</span><span class="qtext">事件發現後 1 週內，甲銀行應採取哪些處置？請區分「資料面」「人員面」「流程面」。</span><span class="toggle"></span></summary>
+      <div class="ans">
+        <ul>
+          <li><strong>資料面</strong>：盤點已上傳的資料範圍與客戶名單；評估是否構成個資外洩事件、是否須通報；確認外部服務的資料保存與訓練政策，必要時申請刪除。</li>
+          <li><strong>人員面</strong>：釐清個別責任，以事實調查為主、懲處為輔，避免同仁因顧慮懲處而隱匿；立即停止相關使用行為。</li>
+          <li><strong>流程面</strong>：複核已由 AI 初擬的徵信報告，以及已發出的投資建議內容。</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="q">
+      <summary><span class="num">3</span><span class="qtext">全面封鎖外部 AI 服務是否能解決問題？請說明理由。</span><span class="toggle"></span></summary>
+      <div class="ans">
+        <p>全面封鎖無法根本解決問題：</p>
+        <ul>
+          <li>需求依然存在，同仁可能改用手機、個人裝置等更難監控的管道，風險轉為不可見。</li>
+          <li>封鎖僅處理「工具」，未處理「核准工具不足、申請流程冗長」的根本原因。</li>
+        </ul>
+        <p class="key">合理做法為「封鎖高風險管道」搭配「提供核准替代方案」。</p>
+      </div>
+    </details>
+
+    <details class="q">
+      <summary><span class="num">4</span><span class="qtext">請設計一套常態化管理機制，避免類似情形再次發生。</span><span class="toggle"></span></summary>
+      <div class="ans">
+        <ul>
+          <li><strong>核准工具清單</strong>：提供企業版生成式 AI 服務，合約須確保資料不用於訓練、保存於可控範圍。</li>
+          <li><strong>資料分級使用規範</strong>：明定各級資料可輸入的工具類型，例如公開資料可使用外部服務，客戶資料僅能使用內部部署模型。</li>
+          <li><strong>技術管控</strong>：以 DLP 與 CASB（雲端存取安全代理）偵測並阻擋高風險上傳。</li>
+          <li><strong>快速申請管道</strong>：新工具或新用途的審查時程具體化，例如 10 個工作天內回覆。</li>
+          <li><strong>教育訓練與定期盤點</strong>：說明規範的理由，而非僅列出禁止事項。</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>討論時常見的盲點</h2>
+    <ul>
+      <li>僅回答「禁止」「懲處」「加強宣導」，未處理同仁使用外部工具的根本原因。</li>
+      <li>只提出管控措施，未提供可替代的核准工具。</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>AI 治理實務｜案例研討　案例一</footer>
+
+<script>
+  function toggleAll(open) {
+    document.querySelectorAll('details.q').forEach(function (d) { d.open = open; });
+  }
+</script>
+</body>
+</html>
