@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>案例二｜商用 LLM 的淘汰速度，金融機構跟得上嗎？</title>
+<style>
+  :root {
+    --navy: #1f3864;
+    --blue: #2b5797;
+    --blue-light: #e8eef7;
+    --line: #d5dde8;
+    --text: #2b2f36;
+    --muted: #5f6b7a;
+    --amber: #d97706;
+    --bg: #f5f7fa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Heiti TC", sans-serif;
+    font-size: 17px;
+    line-height: 1.85;
+  }
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 40px 20px 36px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  header .wrap { padding: 0; }
+  .tag {
+    display: inline-block;
+    font-size: 14px;
+    letter-spacing: 2px;
+    border: 1px solid rgba(255,255,255,.5);
+    padding: 2px 12px;
+    border-radius: 3px;
+    margin-bottom: 14px;
+  }
+  header h1 { margin: 0; font-size: 28px; line-height: 1.5; font-weight: 700; }
+  header p { margin: 10px 0 0; color: #c9d4e6; font-size: 15px; }
+  main { padding: 32px 0 60px; }
+  section.card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 26px 30px;
+    margin-bottom: 22px;
+  }
+  h2 {
+    margin: 0 0 14px;
+    font-size: 21px;
+    color: var(--navy);
+    padding-left: 12px;
+    border-left: 4px solid var(--blue);
+    line-height: 1.4;
+  }
+  h3 { font-size: 18px; color: var(--navy); margin: 22px 0 8px; }
+  p { margin: 8px 0; }
+  ul { margin: 6px 0 10px; padding-left: 1.4em; }
+  li { margin: 4px 0; }
+  strong { color: var(--navy); }
+  .goal {
+    background: var(--blue-light);
+    border-radius: 4px;
+    padding: 14px 18px;
+    margin: 0;
+  }
+  details.q {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    margin: 14px 0;
+    background: #fff;
+  }
+  details.q summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 16px 20px;
+    font-weight: 700;
+    color: var(--navy);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  details.q summary::-webkit-details-marker { display: none; }
+  .num {
+    flex: none;
+    background: var(--blue);
+    color: #fff;
+    font-size: 14px;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-top: 1px;
+  }
+  .qtext { flex: 1; }
+  .toggle {
+    flex: none;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--blue);
+    border: 1px solid var(--blue);
+    border-radius: 3px;
+    padding: 0 10px;
+    margin-top: 3px;
+    white-space: nowrap;
+  }
+  details.q[open] .toggle::after { content: "收合"; }
+  details.q:not([open]) .toggle::after { content: "顯示參考答案"; }
+  details.q[open] summary { border-bottom: 1px solid var(--line); }
+  .ans { padding: 8px 24px 18px 62px; }
+  .key {
+    border-left: 4px solid var(--amber);
+    background: #fdf6ec;
+    padding: 12px 16px;
+    border-radius: 0 4px 4px 0;
+    margin: 12px 0 4px;
+  }
+  .controls { display: flex; gap: 10px; margin: 4px 0 4px; flex-wrap: wrap; }
+  .controls button {
+    font: inherit;
+    font-size: 14px;
+    background: #fff;
+    color: var(--blue);
+    border: 1px solid var(--blue);
+    border-radius: 3px;
+    padding: 4px 14px;
+    cursor: pointer;
+  }
+  .controls button:hover { background: var(--blue-light); }
+  .hint { color: var(--muted); font-size: 15px; margin: 0 0 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 15.5px; }
+  th, td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; line-height: 1.7; }
+  th { background: var(--blue-light); color: var(--navy); }
+  .sub { padding-left: 1.4em; }
+  .note { color: var(--muted); font-size: 15px; }
+  .src a { color: var(--blue); word-break: break-all; }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 20px 40px; }
+  @media (max-width: 600px) {
+    body { font-size: 16px; }
+    header h1 { font-size: 23px; }
+    section.card { padding: 20px 18px; }
+    .ans { padding: 6px 16px 16px 20px; }
+    details.q summary { flex-wrap: wrap; }
+  }
+  @media print {
+    body { background: #fff; }
+    header { background: #fff; color: var(--navy); border-bottom: 2px solid var(--navy); }
+    header p { color: var(--muted); }
+    .controls, .toggle { display: none; }
+    section.card { border: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="tag">AI 治理實務｜案例研討</span>
+    <h1>案例二　商用 LLM 的淘汰速度，金融機構跟得上嗎？</h1>
+    <p>參考答案</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="card">
+    <h2>情境</h2>
+    <p>甲銀行為國內中型商業銀行，員工約 4,000 人。2025 年起推動生成式 AI 應用，已設置 AI 治理委員會，並訂定《人工智慧應用管理要點》，但各單位的執行程度不一。</p>
+    <p>甲銀行使用某商用 LLM，支援 3 項已上線的應用：</p><ul><li><strong>授信文件摘要</strong>：將授信戶財報整理為固定格式（JSON）的摘要，提供授信人員參考。</li><li><strong>客訴分類</strong>：將客訴內容分為 12 類並自動分派處理單位。其中「疑似詐騙」「揚言向主管機關申訴」2 類須於當日處理。</li><li><strong>智能客服</strong>：以行內規章與產品說明為知識庫，回答客戶的一般詢問。</li></ul><p>供應商公告，現行版本將由新版取代。新版在各項公開 benchmark 上均優於舊版，供應商表示「全面更強，可直接替換」。</p><p>資訊部隨即將 3 項應用的模型改為新版，每項各測試 20 筆案例，結果「看起來沒有問題」，因此提案於下週上線。</p>
+  </section>
+
+  <section class="card">
+    <h2>本案重點</h2>
+    <p class="goal">「效能不變」無法由供應商保證，必須由金融機構以自有的基準與驗證流程證明。</p>
+  </section>
+
+  <section class="card">
+    <h2>研討題目與參考答案</h2>
+    <p class="hint">建議先回顧小組的討論結果，再展開參考答案比對。</p>
+    <div class="controls">
+      <button type="button" onclick="toggleAll(true)">全部展開</button>
+      <button type="button" onclick="toggleAll(false)">全部收合</button>
+    </div>
+
+    <details class="q">
+      <summary><span class="num">1</span><span class="qtext">供應商表示新版「全面更強」，為何不能等同於「在甲銀行的應用中效能不變」？</span><span class="toggle"></span></summary>
+      <div class="ans">
+        <ul><li><strong>公開 benchmark 與自身任務不同</strong>：benchmark 衡量通用能力，無法代表甲銀行特定任務的表現，例如繁體中文財報用語、行內客訴分類定義。</li><li><strong>平均提升可能掩蓋局部退步</strong>：整體分數提高，特定類別或特定案例仍可能變差。</li><li><strong>行為漂移</strong>：相同 prompt 在新版可能產生不同結果，常見變化包括：<ul><li>輸出格式改變，例如 JSON 欄位缺漏、多出說明文字。</li><li>回答長度與語氣改變。</li><li>拒答傾向改變。</li><li>對指令的解讀方式改變。</li></ul></li><li><strong>非功能面變化</strong>：延遲、token 用量與成本可能改變。</li><li><strong>既有 prompt 係針對舊版調校</strong>：直接沿用未必能發揮新版能力，也可能觸發新版的不同行為。</li></ul>
+      </div>
+    </details>
+
+    <details class="q">
+      <summary><span class="num">2</span><span class="qtext">若要判斷「效能不變」，甲銀行在改版前應事先建立哪些基準？請針對 3 項應用分別列出應衡量的指標。</span><span class="toggle"></span></summary>
+      <div class="ans">
+        <p class="key"><strong>前提</strong>：基準必須在現行版本上事先建立。缺少舊版基準，即無法判斷「是否不變」。</p><p><strong>黃金測試集（golden test set）</strong>：每項應用各自建立，由業務專家標註正確答案，內容應包含：</p><ul><li>具代表性的一般案例。</li><li>邊界與困難案例。</li><li>過去曾經出錯的案例。</li><li>高風險類別的案例。</li><li>應拒答或應轉人工的案例。</li></ul><p><strong>各應用的衡量指標</strong>：</p><table><tr><th>應用</th><th>主要指標</th></tr><tr><td>授信文件摘要</td><td>數字與事實正確率、重要科目召回率（不可漏列）、幻覺率、格式合規率</td></tr><tr><td>客訴分類</td><td>整體準確率、各類別召回率（尤其「疑似詐騙」與「申訴主管機關」2 類）、誤分派率</td></tr><tr><td>智能客服</td><td>回答正確率、引用來源正確率、應拒答而未拒答的比率、應轉人工而未轉的比率</td></tr><tr><td>共通</td><td>延遲（如 P95）、每筆成本、格式錯誤率</td></tr></table><p><strong>事先訂定驗收標準</strong>，例如：</p><ul><li>關鍵指標不得低於舊版。</li><li>高風險類別的召回率不得下降。</li><li>格式合規率須達 100%。</li></ul><p>標準必須於測試前訂定，不得於看到結果後再調整門檻。</p><p><strong>考量 LLM 的非確定性</strong>：同一筆輸入重複執行，結果可能不同。基準應以多次執行的結果計算，並記錄變異範圍。</p>
+      </div>
+    </details>
+
+    <details class="q">
+      <summary><span class="num">3</span><span class="qtext">資訊部「每項測試 20 筆、看起來沒有問題」的做法有哪些不足？請設計一套完整的改版驗證流程。</span><span class="toggle"></span></summary>
+      <div class="ans">
+        <p><strong>不足之處</strong>：</p><ul><li>20 筆樣本過少，不具代表性，亦未涵蓋高風險類別。</li><li>沒有舊版基準可供比較。</li><li>「看起來沒有問題」屬主觀判斷，缺乏量化驗收標準。</li><li>由開發者自行測試，缺乏獨立覆核。</li><li>3 項應用同時切換，未分階段上線，也未規劃回滾。</li></ul><p><strong>完整驗證流程</strong>：</p><ul><li><strong>(a) 鎖定版本</strong>：正式環境固定使用指定的模型版本，不使用「自動更新」或「最新版」設定，確保改版時點由甲銀行決定。</li><li><strong>(b) 離線回歸測試</strong>：以黃金測試集同時測試新舊版本，各執行多次。</li><li><strong>(c) 差異分析</strong>：除比較整體指標外，逐案檢視新舊版輸出不同的案例，找出退步類型。</li><li><strong>(d) 調整與重測</strong>：必要時調整 prompt、範例或輸出格式約束，調整後重新執行完整測試集；prompt 亦須進行版本管理。</li><li><strong>(e) 平行運行（shadow mode）</strong>：新版接收正式流量並產出結果，但結果不實際使用，與舊版比對一段期間。</li><li><strong>(f) 分階段上線</strong>：先切換低風險應用或小比例流量，確認無異常後再全面切換。</li><li><strong>(g) 獨立覆核與核准</strong>：由開發以外的單位確認測試結果，依應用的風險等級送權責主管核准，並將結果記錄於驗證文件的「模型版本驗證」部分。</li><li><strong>(h) 回滾機制</strong>：於舊版仍可使用的期間內，保留切回舊版的能力，並事先定義觸發回滾的條件。</li></ul>
+      </div>
+    </details>
+
+    <details class="q">
+      <summary><span class="num">4</span><span class="qtext">測試結果顯示，新版的客訴分類整體準確率提高，但「疑似詐騙」類別的召回率下降 5%。此時應如何決策？</span><span class="toggle"></span></summary>
+      <div class="ans">
+        <ul><li><strong>不能以平均值決策</strong>：「疑似詐騙」漏判的業務影響遠大於一般類別誤判。依事先訂定的驗收標準，此結果不應直接上線。</li><li><strong>先分析原因</strong>：檢視漏判案例，判斷原因為類別定義的理解改變、prompt 不適配，或新版判斷傾向不同。</li><li><strong>嘗試調整</strong>：例如補強該類別的定義與範例、調整 prompt，再重新測試。</li><li><strong>調整後仍未達標時的選項</strong>：<ul><li>新版暫不用於客訴分類，維持舊版；其他已通過驗證的應用先行切換。</li><li>採用補償控制，例如「疑似詐騙」相關關鍵字一律轉人工覆核，或結合規則式偵測。</li><li>若決定接受此風險，應由權責主管正式核准，並記錄理由與期限，不得由開發單位自行決定。</li></ul></li></ul>
+      </div>
+    </details>
+
+    <details class="q">
+      <summary><span class="num">5</span><span class="qtext">新版上線後，甲銀行如何持續確認效能維持在原有水準？</span><span class="toggle"></span></summary>
+      <div class="ans">
+        <ul><li><strong>記錄版本</strong>：每次呼叫均記錄模型版本與 prompt 版本，確保可追溯，並可察覺未預期的版本變動。</li><li><strong>監控營運指標</strong>：格式錯誤率、拒答率、人工修正比率、各類別分類分布、輸出長度、延遲、成本；指標偏離基準時告警。</li><li><strong>定期抽樣人工評核</strong>：依風險等級訂定抽樣比例與頻率。</li><li><strong>定期重跑黃金測試集</strong>：即使未改版亦定期執行，用以偵測供應商端的未公告變動。</li><li><strong>持續更新測試集</strong>：將上線後發現的錯誤案例補入黃金測試集，作為下一次改版的驗證基礎。</li><li><strong>回饋管道</strong>：讓授信人員、客服人員可回報異常輸出，並納入監控。</li></ul>
+      </div>
+    </details>
+
+  </section>
+
+  <section class="card">
+    <h2>討論時常見的盲點</h2>
+    <ul><li>相信供應商的 benchmark，認為「新版較強即可直接替換」。</li><li>僅看整體準確率，忽略關鍵類別的退步。</li><li>僅回答「加強測試」，未說明測試內容、比較對象與驗收標準。</li><li>只討論上線前驗證，未規劃上線後的持續監控。</li></ul>
+  </section>
+
+</main>
+
+<footer>AI 治理實務｜案例研討　案例二</footer>
+
+<script>
+  function toggleAll(open) {
+    document.querySelectorAll('details.q').forEach(function (d) { d.open = open; });
+  }
+</script>
+</body>
+</html>
